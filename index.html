@@ -1,125 +1,33 @@
 <!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f7f8">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Gym Tracker">
-  <link rel="manifest" href="manifest.webmanifest">
-  <title>Gym Tracker</title>
-  <style>
-    :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17212d;background:#f5f7f8;font-synthesis:none}
-    *{box-sizing:border-box} body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#f5f7f8}
-    header{padding:22px 20px 12px;display:flex;justify-content:space-between;align-items:center}
-    h1{font-size:27px;margin:0 0 4px;letter-spacing:-.7px} h2{font-size:18px;margin:0 0 14px}
-    .muted{color:#7b8793;font-size:13px}.wrap{max-width:680px;margin:auto;padding:0 16px 100px}
-    .card{background:white;border:1px solid #e8ecef;border-radius:18px;padding:17px;margin:10px 0;box-shadow:0 2px 10px #14212b08}
-    .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat strong{font-size:25px;display:block;margin-top:6px}
-    button{border:0;border-radius:12px;padding:12px 15px;background:#287d66;color:white;font-weight:650;font-size:14px;cursor:pointer}
-    button.secondary{background:#edf4f1;color:#246b59}button.ghost{background:#f1f3f5;color:#354454}button.danger{background:#fff0ef;color:#a33d36}
-    input,select{width:100%;padding:12px;border:1px solid #dfe5e9;border-radius:11px;background:#fff;color:#17212d;font:inherit;margin:5px 0 12px}
-    label{font-size:12px;font-weight:650;color:#63717e;display:block;margin-top:7px}
-    nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid #e8ecef;display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
-    nav button{background:transparent;color:#73808b;padding:8px 10px;font-size:12px;display:grid;gap:4px;justify-items:center}
-    nav button.active{color:#287d66;background:#edf5f1}
-    .hidden{display:none!important}.pill{font-size:11px;background:#eaf4ef;color:#287d66;padding:5px 9px;border-radius:99px;font-weight:700}
-    .exercise{border:1px solid #e8ecef;border-radius:14px;padding:12px;margin:9px 0}.setline{display:grid;grid-template-columns:34px 1fr 1fr 1fr;gap:7px;align-items:center;margin-top:7px}
-    .setline input{margin:0;padding:9px;text-align:center}.setline span{font-size:12px;color:#77838e;text-align:center}
-    .timer{font-size:38px;font-weight:750;letter-spacing:-1px;text-align:center;padding:12px}
-    .bar{height:7px;background:#e8eeeb;border-radius:9px;overflow:hidden}.bar>i{display:block;height:100%;background:#318b72;width:0}
-    .empty{text-align:center;padding:24px;color:#7b8793}.actions{display:flex;gap:8px;flex-wrap:wrap}
-    .small{font-size:12px}.notice{background:#fff8e8;color:#765a19;border-radius:12px;padding:12px;font-size:12px;line-height:1.45}
-  </style>
-</head>
-<body>
-<header><div><h1>Gym Tracker</h1><div class="muted" id="today"></div></div><span class="pill">PERSONAL</span></header>
-<main class="wrap">
-  <section id="home">
-    <div class="card">
-      <div class="row"><h2>Tu actividad</h2><span class="muted">Últimos 7 días</span></div>
-      <div class="stats">
-        <div class="stat"><span class="muted">Sesiones</span><strong id="weekSessions">0</strong></div>
-        <div class="stat"><span class="muted">Series registradas</span><strong id="weekSets">0</strong></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="row"><h2>Entrenamiento</h2><span class="pill">A tu ritmo</span></div>
-      <p class="muted">Empieza una sesión libre o utiliza una rutina guardada.</p>
-      <div class="actions"><button onclick="startWorkout()">Entrenamiento libre</button><button class="secondary" onclick="show('routines')">Ver rutinas</button></div>
-    </div>
-    <div class="card"><h2>Progreso reciente</h2><div id="recent" class="muted">Todavía no hay entrenamientos guardados.</div></div>
-  </section>
-
-  <section id="workout" class="hidden">
-    <div class="row"><h2 id="workoutTitle">Entrenamiento actual</h2><button class="ghost" onclick="finishWorkout()">Finalizar</button></div>
-    <div class="card">
-      <label>Nombre de la sesión</label><input id="sessionName" value="Entrenamiento" placeholder="Ej. Pecho y tríceps">
-      <label>Añadir ejercicio</label>
-      <div class="row"><select id="exerciseSelect"></select><button onclick="addExercise()">Añadir</button></div>
-    </div>
-    <div id="workoutExercises"></div>
-    <div class="card">
-      <h2>Descanso</h2><div class="timer" id="timer">01:30</div>
-      <div class="actions" style="justify-content:center"><button onclick="startTimer()">Iniciar 90 s</button><button class="ghost" onclick="stopTimer()">Parar</button><button class="secondary" onclick="setTimer(60)">60 s</button><button class="secondary" onclick="setTimer(120)">120 s</button></div>
-    </div>
-  </section>
-
-  <section id="routines" class="hidden">
-    <div class="row"><h2>Mis rutinas</h2><button onclick="newRoutine()">Crear rutina</button></div>
-    <div id="routineList"></div>
-    <div class="notice">Puedes guardar una selección de ejercicios y reutilizarla en futuras sesiones. Las rutinas son plantillas: los pesos y repeticiones se registran en cada entrenamiento.</div>
-  </section>
-
-  <section id="stats" class="hidden">
-    <h2>Estadísticas</h2>
-    <div class="stats">
-      <div class="card stat"><span class="muted">Entrenamientos</span><strong id="totalSessions">0</strong></div>
-      <div class="card stat"><span class="muted">Series totales</span><strong id="totalSets">0</strong></div>
-    </div>
-    <div class="card"><h2>Volumen por sesión</h2><div id="volumeChart" class="muted">Registra sesiones para ver tu evolución.</div></div>
-    <div class="card"><h2>Historial</h2><div id="history"></div></div>
-  </section>
-
-  <section id="library" class="hidden">
-    <h2>Ejercicios</h2><p class="muted">Catálogo inicial editable desde el código en esta versión.</p><div id="libraryList"></div>
-  </section>
-</main>
-<nav>
-  <button class="active" data-page="home" onclick="show('home')">⌂<span>Inicio</span></button>
-  <button data-page="routines" onclick="show('routines')">▤<span>Rutinas</span></button>
-  <button data-page="stats" onclick="show('stats')">↗<span>Estadísticas</span></button>
-  <button data-page="library" onclick="show('library')">＋<span>Ejercicios</span></button>
-</nav>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f2f6f5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>Gym Tracker</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17232d;background:#f2f6f5}*{box-sizing:border-box}body{margin:0;padding-bottom:90px}header{max-width:720px;margin:auto;padding:24px 18px 10px}h1{font-size:29px;margin:0}h2{font-size:20px;margin:0 0 14px}.muted{color:#7d8992;font-size:13px}main{max-width:720px;margin:auto;padding:8px 15px 25px}.card{background:white;border:1px solid #e3eae7;border-radius:20px;padding:17px;margin:12px 0;box-shadow:0 3px 14px #17232d08}.row{display:flex;align-items:center;justify-content:space-between;gap:9px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{font-size:28px;font-weight:750;margin-top:6px}button,input,select{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:#eaf3f0;color:#287f69;font-weight:650}button.primary{background:#287f69;color:white}button.ghost{background:#f0f3f2;color:#34434c}button.danger{background:#fff0ee;color:#aa4038}input,select{width:100%;padding:11px;border:1px solid #dfe7e4;border-radius:11px;background:#fcfdfd;color:#17232d}label{display:block;color:#75828a;font-size:12px;margin:8px 0 5px}.hidden{display:none!important}.exercise{border:1px solid #e3eae7;border-radius:15px;padding:13px;margin:10px 0}.set{display:grid;grid-template-columns:25px 1fr 1fr 42px;gap:7px;align-items:end;margin:9px 0}.set input{padding:9px;min-width:0}.set button{padding:9px}.timer{font-size:42px;font-weight:800;text-align:center;padding:10px;font-variant-numeric:tabular-nums}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.empty{text-align:center;color:#7d8992;padding:22px}.item{padding:12px 0;border-bottom:1px solid #edf0ef}.item:last-child{border:0}nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid #e3eae7;display:flex;justify-content:space-around;padding:8px 4px max(8px,env(safe-area-inset-bottom))}nav button{background:transparent;color:#7d8992;font-size:12px;padding:7px}nav button.active{background:#eaf3f0;color:#287f69}nav span{display:block;font-size:19px;margin-bottom:3px}
+</style></head><body>
+<header><div class="row"><div><h1>Gym Tracker</h1><div class="muted" id="today"></div></div><b class="muted">PERSONAL</b></div></header>
+<main>
+<section id="home"><div class="card"><div class="row"><h2>Tu actividad</h2><span class="muted">Total</span></div><div class="grid"><div><div class="muted">Entrenamientos</div><div class="stat" id="totalHome">0</div></div><div><div class="muted">Series completadas</div><div class="stat" id="setsHome">0</div></div></div></div><div class="card"><h2>Entrenamiento</h2><p class="muted">Registra ejercicios, peso, repeticiones y descansos.</p><div class="actions"><button class="primary" onclick="startWorkout()">Entrenamiento libre</button><button onclick="show('routines')">Mis rutinas</button></div></div><div class="card"><h2>Última sesión</h2><div id="recent" class="muted">Todavía no hay entrenamientos.</div></div></section>
+<section id="workout" class="hidden"><div class="row"><h2 id="sessionTitle">Entrenamiento</h2><button class="primary" onclick="finishWorkout()">Guardar sesión</button></div><div class="card"><label>Nombre de la sesión</label><input id="sessionName" value="Entrenamiento libre"><label>Añadir ejercicio</label><div class="row"><select id="exerciseSelect"></select><button onclick="addExercise()">Añadir</button></div><button class="ghost" style="margin-top:10px" onclick="quickExercise()">+ Crear ejercicio</button></div><div id="workoutExercises"></div><div class="card"><h2>Descanso</h2><div class="timer" id="timer">01:30</div><div class="row"><button onclick="setRest(60)">60 s</button><button onclick="setRest(90)">90 s</button><button onclick="setRest(120)">120 s</button></div><div class="actions"><button class="primary" id="timerBtn" onclick="toggleTimer()">Iniciar</button><button class="ghost" onclick="resetTimer()">Reiniciar</button></div></div></section>
+<section id="routines" class="hidden"><div class="row"><h2>Mis rutinas</h2><button class="primary" onclick="createRoutine()">Crear rutina</button></div><div class="card" id="routineList"></div></section>
+<section id="stats" class="hidden"><h2>Estadísticas e historial</h2><div class="grid"><div class="card"><div class="muted">Sesiones</div><div class="stat" id="statSessions">0</div></div><div class="card"><div class="muted">Series hechas</div><div class="stat" id="statSets">0</div></div></div><div class="card" id="history"></div></section>
+<section id="library" class="hidden"><div class="row"><h2>Ejercicios</h2><button class="primary" onclick="quickExercise()">Añadir</button></div><div class="card" id="libraryList"></div></section>
+</main><nav><button class="active" data-page="home" onclick="show('home')"><span>⌂</span>Inicio</button><button data-page="routines" onclick="show('routines')"><span>▤</span>Rutinas</button><button data-page="stats" onclick="show('stats')"><span>↗</span>Estadísticas</button><button data-page="library" onclick="show('library')"><span>＋</span>Ejercicios</button></nav>
 <script>
-const catalog=["Press banca","Press inclinado con mancuernas","Aperturas en polea","Sentadilla","Prensa de piernas","Peso muerto rumano","Extensión de cuádriceps","Curl femoral","Jalón al pecho","Remo sentado","Remo con mancuerna","Press militar","Elevaciones laterales","Curl de bíceps","Curl martillo","Extensión de tríceps en polea","Fondos","Gemelos de pie","Plancha"];
-const load=()=>JSON.parse(localStorage.getItem("gymtracker_v1")||'{"sessions":[],"routines":[]}');
-let db=load(),current=null,tick=null,remaining=90;
-const save=()=>localStorage.setItem("gymtracker_v1",JSON.stringify(db));
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-document.getElementById("today").textContent=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
-function show(page){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(page).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="home")renderHome();if(page==="routines")renderRoutines();if(page==="stats")renderStats();if(page==="library")renderLibrary();}
-function fillSelect(){document.getElementById("exerciseSelect").innerHTML=catalog.map(x=>`<option>${esc(x)}</option>`).join("")}
-function startWorkout(routine){current={date:new Date().toISOString(),name:routine?.name||"Entrenamiento",exercises:(routine?.exercises||[]).map(name=>({name,sets:[{weight:"",reps:""}]}))};document.getElementById("sessionName").value=current.name;renderWorkout();show("workout")}
-function addExercise(){let name=document.getElementById("exerciseSelect").value;current.exercises.push({name,sets:[{weight:"",reps:""}]});renderWorkout()}
-function addSet(i){current.exercises[i].sets.push({weight:"",reps:""});renderWorkout()}
-function updateSet(i,j,key,val){current.exercises[i].sets[j][key]=val}
-function removeExercise(i){current.exercises.splice(i,1);renderWorkout()}
-function renderWorkout(){document.getElementById("workoutTitle").textContent="Entrenamiento actual";document.getElementById("workoutExercises").innerHTML=current.exercises.map((e,i)=>`<div class="exercise"><div class="row"><strong>${esc(e.name)}</strong><button class="danger small" onclick="removeExercise(${i})">Quitar</button></div><div class="setline"><span>Serie</span><span>Peso (kg)</span><span>Reps.</span><span></span></div>${e.sets.map((s,j)=>`<div class="setline"><span>${j+1}</span><input type="number" min="0" step="0.5" placeholder="0" value="${esc(s.weight)}" onchange="updateSet(${i},${j},'weight',this.value)"><input type="number" min="0" step="1" placeholder="0" value="${esc(s.reps)}" onchange="updateSet(${i},${j},'reps',this.value)"><button class="ghost" onclick="addSet(${i})">+</button></div>`).join("")}<div class="actions" style="margin-top:10px"><button class="secondary small" onclick="addSet(${i})">Añadir serie</button></div></div>`).join("")||'<div class="empty">Añade tu primer ejercicio.</div>'}
-function finishWorkout(){if(!current)return;current.name=document.getElementById("sessionName").value.trim()||"Entrenamiento";current.exercises=current.exercises.map(e=>({...e,sets:e.sets.filter(s=>s.weight!==""||s.reps!=="")})).filter(e=>e.sets.length);if(!current.exercises.length){alert("Añade al menos un ejercicio con alguna serie registrada.");return}db.sessions.unshift(current);save();current=null;stopTimer();show("home")}
-function newRoutine(){let name=prompt("Nombre de la rutina (ej. Torso)");if(!name)return;let chosen=prompt("Escribe ejercicios separados por comas. Ej.: Press banca, Remo sentado");if(!chosen)return;db.routines.push({name,exercises:chosen.split(",").map(x=>x.trim()).filter(Boolean)});save();renderRoutines()}
-function renderRoutines(){let el=document.getElementById("routineList");el.innerHTML=db.routines.map((r,i)=>`<div class="card"><div class="row"><strong>${esc(r.name)}</strong><button onclick="startWorkout(db.routines[${i}])">Empezar</button></div><p class="muted">${r.exercises.map(esc).join(" · ")}</p><button class="danger small" onclick="deleteRoutine(${i})">Eliminar rutina</button></div>`).join("")||'<div class="empty">Aún no tienes rutinas. Pulsa «Crear rutina» para guardar la primera.</div>'}
-function deleteRoutine(i){db.routines.splice(i,1);save();renderRoutines()}
-function renderHome(){let week=Date.now()-7*864e5,s=db.sessions.filter(x=>new Date(x.date).getTime()>=week),sets=s.reduce((a,x)=>a+x.exercises.reduce((b,e)=>b+e.sets.length,0),0);document.getElementById("weekSessions").textContent=s.length;document.getElementById("weekSets").textContent=sets;let last=db.sessions[0];document.getElementById("recent").innerHTML=last?`Última sesión: <b>${esc(last.name)}</b> · ${new Date(last.date).toLocaleDateString("es-ES")}`:"Todavía no hay entrenamientos guardados."}
-function renderStats(){let all=db.sessions,total=all.reduce((a,s)=>a+s.exercises.reduce((b,e)=>b+e.sets.length,0),0);document.getElementById("totalSessions").textContent=all.length;document.getElementById("totalSets").textContent=total;let vols=all.slice(0,7).reverse().map(s=>({name:new Date(s.date).toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit"}),v:s.exercises.reduce((a,e)=>a+e.sets.reduce((b,x)=>b+(Number(x.weight)||0)*(Number(x.reps)||0),0),0)}));let max=Math.max(1,...vols.map(x=>x.v));document.getElementById("volumeChart").innerHTML=vols.length?vols.map(x=>`<div style="margin:12px 0"><div class="row small"><span>${x.name}</span><b>${Math.round(x.v).toLocaleString("es-ES")} kg·reps</b></div><div class="bar"><i style="width:${x.v/max*100}%"></i></div></div>`).join(""):"Registra sesiones para ver tu evolución.";document.getElementById("history").innerHTML=all.map(s=>`<div style="padding:10px 0;border-bottom:1px solid #edf0f2"><b>${esc(s.name)}</b><div class="muted">${new Date(s.date).toLocaleDateString("es-ES")} · ${s.exercises.reduce((a,e)=>a+e.sets.length,0)} series · ${s.exercises.length} ejercicios</div></div>`).join("")||'<span class="muted">Sin sesiones todavía.</span>'}
-function renderLibrary(){document.getElementById("libraryList").innerHTML=catalog.map(x=>`<div style="padding:10px;border-bottom:1px solid #e8ecef">${esc(x)}</div>`).join("")}
-function setTimer(sec){remaining=sec;document.getElementById("timer").textContent=fmt(remaining)}
-function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
-function startTimer(){stopTimer();document.getElementById("timer").textContent=fmt(remaining);tick=setInterval(()=>{remaining--;document.getElementById("timer").textContent=fmt(Math.max(0,remaining));if(remaining<=0){stopTimer();if(navigator.vibrate)navigator.vibrate([250,100,250]);}},1000)}
-function stopTimer(){if(tick)clearInterval(tick);tick=null}
-fillSelect();renderHome();
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
-</script>
-</body></html>
+const defaults=['Press banca','Press inclinado','Aperturas','Sentadilla','Prensa de piernas','Peso muerto rumano','Curl femoral','Jalón al pecho','Remo sentado','Press militar','Elevaciones laterales','Curl de bíceps','Curl martillo','Extensión de tríceps','Gemelos','Plancha'];
+function loadDB(){try{let d=JSON.parse(localStorage.getItem('gymtracker_v2'));if(d)return d;let old=JSON.parse(localStorage.getItem('gymtracker_v1'));if(old)return{exercises:[...new Set([...defaults,...old.sessions.flatMap(s=>s.exercises.map(e=>e.name))])],routines:old.routines||[],sessions:old.sessions.map(s=>({...s,exercises:s.exercises.map(e=>({...e,sets:e.sets.map(x=>({...x,done:true}))}))}))}}catch(e){}return{exercises:defaults,routines:[],sessions:[]}}
+let db=loadDB(),current=null,rest=90,left=90,interval=null;const save=()=>localStorage.setItem('gymtracker_v2',JSON.stringify(db));const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('today').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+function show(p){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));render()}
+function startWorkout(r){current={date:new Date().toISOString(),name:r?.name||'Entrenamiento libre',exercises:[]};if(r)r.exercises.forEach(addByName);document.getElementById('sessionName').value=current.name;document.getElementById('sessionTitle').textContent=current.name;document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById('workout').classList.remove('hidden');renderWorkout()}
+function addByName(n){current.exercises.push({name:n,sets:[{weight:'',reps:'',done:false}]})}
+function addExercise(){if(current){addByName(document.getElementById('exerciseSelect').value);renderWorkout()}}
+function quickExercise(){let n=prompt('Nombre del ejercicio');if(!n||!n.trim())return;n=n.trim();if(!db.exercises.includes(n))db.exercises.push(n);save();render();if(current){addByName(n);renderWorkout()}}
+function renderWorkout(){document.getElementById('workoutExercises').innerHTML=current.exercises.map((e,i)=>'<div class="card exercise"><div class="row"><b>'+esc(e.name)+'</b><button class="danger" onclick="removeExercise('+i+')">Quitar</button></div>'+e.sets.map((s,j)=>'<div class="set"><b>'+(j+1)+'</b><div><label>Peso kg</label><input type="number" min="0" step=".5" value="'+esc(s.weight)+'" placeholder="0" onchange="edit('+i+','+j+',\'weight\',this.value)"></div><div><label>Reps</label><input type="number" min="0" value="'+esc(s.reps)+'" placeholder="10" onchange="edit('+i+','+j+',\'reps\',this.value)"></div><button onclick="toggleSet('+i+','+j+')" style="background:'+(s.done?'#287f69':'#eaf3f0')+';color:'+(s.done?'white':'#287f69')+'">'+(s.done?'✓':'○')+'</button></div>').join('')+'<button class="ghost" onclick="addSet('+i+')">+ Añadir serie</button></div>').join('')||'<div class="empty">Añade un ejercicio para empezar.</div>'}
+function edit(i,j,k,v){current.exercises[i].sets[j][k]=v}function toggleSet(i,j){let s=current.exercises[i].sets[j];s.done=!s.done;renderWorkout();if(s.done){setRest(rest);toggleTimer()}}function addSet(i){let a=current.exercises[i].sets,last=a[a.length-1];a.push({weight:last.weight,reps:last.reps,done:false});renderWorkout()}function removeExercise(i){current.exercises.splice(i,1);renderWorkout()}
+function finishWorkout(){if(!current||!current.exercises.length){alert('Añade algún ejercicio antes de guardar.');return}current.name=document.getElementById('sessionName').value.trim()||'Entrenamiento';current.exercises=current.exercises.map(e=>({...e,sets:e.sets.filter(s=>s.weight!==''||s.reps!=='')})).filter(e=>e.sets.length);if(!current.exercises.length){alert('Registra al menos una serie con peso o repeticiones.');return}db.sessions.unshift(current);save();current=null;stopTimer();show('home');alert('Sesión guardada.')}
+function setRest(n){rest=n;left=n;drawTimer()}function drawTimer(){document.getElementById('timer').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')}function toggleTimer(){if(interval){stopTimer();return}document.getElementById('timerBtn').textContent='Pausar';interval=setInterval(()=>{left--;drawTimer();if(left<=0){stopTimer();if(navigator.vibrate)navigator.vibrate([250,100,250]);alert('Descanso terminado')}} ,1000)}function stopTimer(){if(interval)clearInterval(interval);interval=null;document.getElementById('timerBtn').textContent='Iniciar'}function resetTimer(){stopTimer();left=rest;drawTimer()}
+function createRoutine(){let n=prompt('Nombre de la rutina');if(!n)return;let list=prompt('Ejercicios separados por comas');if(!list)return;let ex=list.split(',').map(x=>x.trim()).filter(Boolean);if(!ex.length)return;ex.forEach(x=>{if(!db.exercises.includes(x))db.exercises.push(x)});db.routines.push({name:n.trim(),exercises:ex});save();render()}
+function render(){let sets=db.sessions.reduce((a,s)=>a+s.exercises.reduce((b,e)=>b+e.sets.filter(x=>x.done).length,0),0);document.getElementById('totalHome').textContent=db.sessions.length;document.getElementById('setsHome').textContent=sets;document.getElementById('statSessions').textContent=db.sessions.length;document.getElementById('statSets').textContent=sets;document.getElementById('recent').innerHTML=db.sessions.length?sessionHTML(db.sessions[0]):'Todavía no hay entrenamientos.';document.getElementById('history').innerHTML=db.sessions.map(sessionHTML).join('')||'<div class="empty">Sin sesiones guardadas.</div>';document.getElementById('routineList').innerHTML=db.routines.map((r,i)=>'<div class="item"><div class="row"><div><b>'+esc(r.name)+'</b><div class="muted">'+r.exercises.map(esc).join(' · ')+'</div></div><button onclick="startWorkout(db.routines['+i+'])">Empezar</button></div><button class="danger" style="margin-top:8px" onclick="deleteRoutine('+i+')">Eliminar</button></div>').join('')||'<div class="empty">Aún no tienes rutinas.</div>';document.getElementById('libraryList').innerHTML=db.exercises.map((x,i)=>'<div class="item row">'+esc(x)+'<button class="danger" onclick="deleteExercise('+i+')">Eliminar</button></div>').join('');document.getElementById('exerciseSelect').innerHTML=db.exercises.map(x=>'<option>'+esc(x)+'</option>').join('')}
+function sessionHTML(s){return '<div class="item"><b>'+esc(s.name)+'</b><div class="muted">'+new Date(s.date).toLocaleDateString('es-ES')+' · '+s.exercises.length+' ejercicios · '+s.exercises.reduce((a,e)=>a+e.sets.filter(x=>x.done).length,0)+' series completadas</div></div>'}
+function deleteRoutine(i){db.routines.splice(i,1);save();render()}function deleteExercise(i){if(confirm('¿Eliminar este ejercicio?')){db.exercises.splice(i,1);save();render()}}
+save();render();drawTimer();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
