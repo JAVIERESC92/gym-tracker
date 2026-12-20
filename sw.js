@@ -1,4 +1,4 @@
-const CACHE="gym-tracker-v5";
+const CACHE="gym-tracker-v6";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
@@ -6,7 +6,13 @@ self.addEventListener("install",event=>{
 });
 
 self.addEventListener("activate",event=>{
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
+  event.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));
+    await self.clients.claim();
+    const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    await Promise.all(clients.map(client=>client.navigate(client.url)));
+  })());
 });
 
 self.addEventListener("fetch",event=>{
@@ -14,7 +20,7 @@ self.addEventListener("fetch",event=>{
   if(request.method!=="GET" || new URL(request.url).origin!==self.location.origin) return;
   event.respondWith((async()=>{
     try{
-      const response=await fetch(request);
+      const response=await fetch(request,{cache:"no-store"});
       if(response && response.ok){
         const cache=await caches.open(CACHE);
         await cache.put(request,response.clone());
