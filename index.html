@@ -81,5 +81,5 @@ function sessionHTML(s){return '<div class="item"><b>'+esc(s.name)+'</b><div cla
 function deleteRoutine(i){db.routines.splice(i,1);save();render()}function deleteExercise(i){if(confirm('¿Eliminar este ejercicio?')){db.exercises.splice(i,1);save();render()}}
 save();render();drawTimer();
 (async()=>{try{let {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');supabaseClient=createClient(SUPABASE_URL,SUPABASE_KEY);let {data:{session}}=await supabaseClient.auth.getSession();if(session)await openAccount(session.user);else status('Inicia sesión')}catch(e){authMessage.textContent='No se pudo conectar: '+e.message}})();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{});
 </script></body></html>
