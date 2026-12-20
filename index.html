@@ -72,6 +72,13 @@ nav{background:#ffffffed;border-top:1px solid #ded9f4;box-shadow:0 -8px 26px #4e
 nav button{color:#77718f}
 nav button.active{background:linear-gradient(120deg,#e7ddff,#d8f6ec);color:#4b2da4;box-shadow:inset 0 0 0 1px #d8cafa}
 #syncStatus{color:#526a83}
+
+/* Fix iOS form fields overflowing their grid columns */
+#stats .grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;row-gap:12px}
+#stats .grid>div{min-width:0;width:100%}
+#stats .grid input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;font-size:16px;padding-left:9px;padding-right:9px}
+#stats #measureDate{min-width:0;width:100%;max-width:100%;text-align:left;-webkit-appearance:none;appearance:none}
+@media(max-width:360px){#stats .grid{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header><div class="row"><div><h1>Gym Tracker</h1><div class="muted" id="today"></div></div><b class="muted">PERSONAL</b></div></header>
 <section id="authPanel"><div class="card"><h2>Gym Tracker compartido</h2><p class="muted">Inicia sesión para acceder a tus entrenamientos sincronizados.</p><label>Correo</label><input id="authEmail" type="email" autocomplete="username"><label>Contraseña</label><input id="authPassword" type="password" autocomplete="current-password"><div class="actions"><button class="primary" onclick="login()">Entrar</button><button onclick="signup()">Crear cuenta</button></div><p id="authMessage" class="muted"></p></div></section><div id="appShell"><div id="profileBar"><label style="margin:0;flex:1">Perfil activo<select id="profileSelect" onchange="switchProfile(this.value)"></select></label><span id="syncStatus">Conectando…</span></div><main>
