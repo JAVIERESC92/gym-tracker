@@ -1,4 +1,4 @@
-const CACHE="gym-tracker-v29";
+const CACHE="gym-tracker-v30";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
