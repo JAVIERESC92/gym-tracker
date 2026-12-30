@@ -118,7 +118,40 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 document.getElementById('today').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
 function show(p){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));render()}
 let editingSessionIndex=null;
-function startWorkout(r){editingSessionIndex=null;const routineName=r?.name||'Entrenamiento libre';current={date:new Date().toISOString(),name:routineName,exercises:[]};if(r){const targetRoutine=normalizeExerciseName(routineName);const routineSessions=[...(db.sessions||[])].filter(s=>normalizeExerciseName(s.name)===targetRoutine).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));r.exercises.forEach(name=>{const target=normalizeExerciseName(name);let previous=null;for(const session of routineSessions){const match=(session.exercises||[]).find(e=>normalizeExerciseName(e.name)===target&&Array.isArray(e.sets)&&e.sets.length);if(match){previous=match;break}}if(!previous){addByName(name);return}const sets=JSON.parse(JSON.stringify(previous.sets));const reps=sets.map(s=>String(s.reps??'').trim());const weights=sets.map(s=>String(s.weight??'').trim());const nonEmpty=weights.filter(w=>w!=='');current.exercises.push({name,series:sets.length===3?3:4,repsInput:reps.filter(Boolean).join(' ')||'10',initialWeight:nonEmpty[0]||'',finalWeight:nonEmpty[nonEmpty.length-1]||'',sets})})}openWorkoutEditor()}
+function startWorkout(r){
+ editingSessionIndex=null;
+ const routineName=r?.name||'Entrenamiento libre';
+ current={date:new Date().toISOString(),name:routineName,exercises:[]};
+ let diagnostic=[];
+ if(r){
+  const targetRoutine=normalizeExerciseName(routineName);
+  const routineSessions=[...(db.sessions||[])].filter(s=>normalizeExerciseName(s.name)===targetRoutine).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));
+  r.exercises.forEach(name=>{
+   const target=normalizeExerciseName(name);
+   let previous=null, sourceDate='';
+   for(const session of routineSessions){
+    const match=(session.exercises||[]).find(e=>normalizeExerciseName(e.name)===target&&Array.isArray(e.sets)&&e.sets.length);
+    if(match){previous=match;sourceDate=session.date||'';break}
+   }
+   if(!previous){
+    const latest=getLatestExerciseWeights();
+    const key=Object.keys(latest).find(k=>normalizeExerciseName(k)===target);
+    const weights=key?(latest[key].weights||[]):[];
+    current.exercises.push({name,series:4,repsInput:'10',initialWeight:weights.length?String(weights[0]):'',finalWeight:weights.length?String(weights[weights.length-1]):'',sets:[]});
+    diagnostic.push(name+': sin series en historial de rutina');
+    return;
+   }
+   const sets=JSON.parse(JSON.stringify(previous.sets));
+   const reps=sets.map(s=>String(s.reps??'').trim());
+   const weights=sets.map(s=>String(s.weight??'').trim());
+   const nonEmpty=weights.filter(w=>w!=='');
+   current.exercises.push({name,series:sets.length===3?3:4,repsInput:reps.filter(Boolean).join(' ')||'10',initialWeight:nonEmpty[0]||'',finalWeight:nonEmpty[nonEmpty.length-1]||'',sets});
+   diagnostic.push(name+': '+sets.length+' series; reps '+reps.join('/')+'; pesos '+weights.join('/')+'; fecha '+sourceDate);
+  });
+  window.__gymRoutineDiagnostic={routine:routineName,sessionCount:routineSessions.length,items:diagnostic};
+ }
+ openWorkoutEditor();
+}
 function editSession(i){let s=db.sessions[i];if(!s)return;editingSessionIndex=i;current={...JSON.parse(JSON.stringify(s)),exercises:s.exercises.map(e=>({...e,series:e.sets?.length||e.series||4,repsInput:(e.sets||[]).map(x=>x.reps).join(' '),initialWeight:e.sets?.[0]?.weight||'',finalWeight:e.sets?.[e.sets.length-1]?.weight||''}))};openWorkoutEditor()}
 function openWorkoutEditor(){document.getElementById('sessionName').value=current.name;document.getElementById('sessionTitle').textContent=editingSessionIndex===null?current.name:'Editar sesión';document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));document.getElementById('workout').classList.remove('hidden');renderWorkout()}
 function normalizeExerciseName(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').replace(/[^a-z0-9]/g,'')}
